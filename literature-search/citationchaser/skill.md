@@ -1,6 +1,7 @@
 # Citation Chaser
 
 Perform forward and backward citation chasing for systematic literature reviews.
+Source: https://github.com/nealhaddaway/citationchaser
 
 ## Definition
 

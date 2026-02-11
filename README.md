@@ -29,7 +29,7 @@ Find papers, PDFs, citations, and metadata across multiple sources
   - Fetch: `/abstract-fetcher fetch "10.1145/1234567"`
   - Batch: `/abstract-fetcher batch input.json output.json`
 
-- **[citationchaser](literature-search/citationchaser/)** - Forward/backward citation chasing via Lens.org
+- **[citationchaser](literature-search/citationchaser/)** - Forward/backward citation chasing via Lens.org (source: [nealhaddaway/citationchaser](https://github.com/nealhaddaway/citationchaser))
   - Backward: `/citationchaser backward "10.1145/3706598"`
   - Forward: `/citationchaser forward "10.1145/3706598"`
   - Export: `/citationchaser forward "10.1145/3706598" --export citations.ris`
