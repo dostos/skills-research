@@ -1,6 +1,6 @@
-# Research Skills for Claude Code
+# Research Skills for Agentic CLIs
 
-Academic research automation skills for Claude Code CLI. Skills are organized by workflow stage and documented within their directories.
+Academic research automation skills for agentic CLIs. Skills are organized by workflow stage and documented within their directories.
 
 ## Skills
 
