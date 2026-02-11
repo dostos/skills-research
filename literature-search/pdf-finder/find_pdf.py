@@ -28,20 +28,8 @@ import requests
 zotero_skill_path = Path(__file__).parent.parent.parent / "zotero-integration" / "zotero"
 sys.path.insert(0, str(zotero_skill_path))
 
-def load_env_from_zshrc():
-    """Load environment variables from ~/.zshrc."""
-    zshrc = Path.home() / ".zshrc"
-    if zshrc.exists():
-        with open(zshrc) as f:
-            for line in f:
-                if line.startswith("export "):
-                    match = re.match(r'export\s+(\w+)=["\']?([^"\']+)["\']?', line.strip())
-                    if match:
-                        key, value = match.groups()
-                        if key not in os.environ:
-                            os.environ[key] = value
-
-load_env_from_zshrc()
+# Environment variables are now loaded via ~/.zshrc which sources ~/.env
+# No need to load from zshrc here - it's already in os.environ
 
 
 class PDFFinder:

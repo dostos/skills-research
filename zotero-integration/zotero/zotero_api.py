@@ -22,7 +22,6 @@ Usage:
 
 import os
 import re
-import subprocess
 import httpx
 from typing import Optional, Any
 from pathlib import Path
@@ -31,26 +30,43 @@ from pathlib import Path
 # AUTO-LOAD CREDENTIALS
 # =============================================================================
 
-def load_env_from_zshrc() -> dict[str, str]:
-    """Extract environment variables from ~/.zshrc"""
+def load_env_from_dotenv(skill_dir: Path = None) -> dict[str, str]:
+    """Load environment variables from local .env file (skill-specific override)"""
     env_vars = {}
-    zshrc = Path.home() / ".zshrc"
-    if zshrc.exists():
-        content = zshrc.read_text()
-        # Match: export VAR=value or export VAR="value" or export VAR='value'
-        for match in re.finditer(r'export\s+(\w+)=["\']?([^"\'#\n]+)["\']?', content):
-            env_vars[match.group(1)] = match.group(2).strip()
+
+    # Try skill-specific .env first
+    if skill_dir:
+        dotenv_file = Path(skill_dir) / ".env"
+        if dotenv_file.exists():
+            content = dotenv_file.read_text()
+            # Match: VAR=value or VAR="value" or VAR='value'
+            for line in content.split('\n'):
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    match = re.match(r'(\w+)=["\']?([^"\'#]+)["\']?', line)
+                    if match:
+                        env_vars[match.group(1)] = match.group(2).strip()
+
     return env_vars
 
 def get_credentials() -> tuple[str, str]:
-    """Get Zotero credentials, loading from .zshrc if needed"""
-    user_id = os.environ.get('ZOTERO_USER_ID')
-    api_key = os.environ.get('ZOTERO_API_KEY')
+    """Get Zotero credentials from environment variables.
 
+    Credentials are loaded via ~/.zshrc which sources ~/.env
+    Optional: skill-specific .env can override via ZOTERO_USER_ID and ZOTERO_API_KEY
+    """
+    # Try local .env override first (skill directory)
+    local_env = load_env_from_dotenv(Path(__file__).parent)
+    user_id = local_env.get('ZOTERO_USER_ID') or os.environ.get('ZOTERO_USER_ID')
+    api_key = local_env.get('ZOTERO_API_KEY') or os.environ.get('ZOTERO_API_KEY')
+
+    # Fail fast if missing
     if not user_id or not api_key:
-        env_vars = load_env_from_zshrc()
-        user_id = user_id or env_vars.get('ZOTERO_USER_ID')
-        api_key = api_key or env_vars.get('ZOTERO_API_KEY')
+        raise ValueError(
+            "Zotero credentials not found. Please set ZOTERO_USER_ID and ZOTERO_API_KEY "
+            "in ~/.env or in a .env file in the skill directory. "
+            "Get your credentials from https://www.zotero.org/settings/keys"
+        )
 
     return user_id, api_key
 
@@ -576,7 +592,7 @@ def main():
         "export": lambda: print(zot.export(args[0] if args else "bibtex")) or [],
         "types": lambda: zot.item_types(),
         "template": lambda: zot.get_template(args[0]) if args else None,
-        "credentials": lambda: {"user_id": zot.user_id, "api_key": zot.api_key[:8] + "..."},
+        "credentials": lambda: {"user_id": zot.user_id, "api_key": (zot.api_key[:8] + "..." if zot.api_key and len(zot.api_key) > 8 else "***")},
         "add-doi": lambda: add_doi(args[0] if args else None, args[1] if len(args) > 1 else None, args[2] if len(args) > 2 else None),
         "pdf": lambda: get_pdf(args[0]) if args else None,
         "attachments": lambda: get_attachments(args[0]) if args else None,
